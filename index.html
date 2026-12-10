@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Конспект учебника — умный помощник студента</title>
+  <style>
+    :root {
+      --bg1: #eef2ff; --bg2: #f7f0ff; --bg3: #eaf7ff; --card: #ffffff; --ink: #1f2547;
+      --muted: #5f6b8a; --line: #e4e8f5; --accent: #6c5ce7; --accent2: #8e7dff; --accent-soft: #f0edff;
+      --ok: #1f9d6a; --ok-bg: #ecfbf4; --warn: #c07a00; --warn-bg: #fff8e8; --err: #d94a5a; --err-bg: #fff1f3;
+      --radius: 18px; --shadow: 0 10px 30px rgba(60, 50, 120, 0.08), 0 2px 8px rgba(60, 50, 120, 0.04);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: "Segoe UI", "Trebuchet MS", "Helvetica Neue", Arial, sans-serif; color: var(--ink);
+      background: radial-gradient(ellipse 900px 500px at 10% -5%, #d9d2ff 0%, transparent 70%),
+        radial-gradient(ellipse 700px 500px at 90% 10%, #d6ecff 0%, transparent 70%),
+        linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 45%, var(--bg3) 100%);
+      min-height: 100vh; line-height: 1.5; }
+    .page { max-width: 1100px; margin: 0 auto; padding: 32px 20px 48px; }
+    .hero { text-align: center; margin-bottom: 28px; padding: 10px 10px 0; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.75); border: 1px solid #ddd6ff; color: #5b4bc4; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 16px; backdrop-filter: blur(4px); }
+    .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: #7c6cf0; box-shadow: 0 0 0 4px rgba(124,108,240,0.15); }
+    h1 { margin: 0 0 12px; font-size: clamp(28px, 5vw, 44px); line-height: 1.15; letter-spacing: -0.5px; color: #2a2457; }
+    h1 .accent { background: linear-gradient(135deg, #6c5ce7 0%, #9a6df0 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero p { margin: 0 auto; max-width: 720px; color: var(--muted); font-size: 16px; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 22px; align-items: start; }
+    .card { background: var(--card); border: 1px solid rgba(255,255,255,0.9); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
+    .card-title { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+    .icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .icon.purple { background: #f0edff; } .icon.green { background: #ecfbf4; }
+    .card-title h2 { margin: 0; font-size: 20px; color: #2a2457; }
+    .card-title p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+    label.field-label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; color: #343a5e; }
+    textarea { width: 100%; min-height: 280px; resize: vertical; border: 1px solid #d9deef; border-radius: 14px; padding: 16px; font: inherit; font-size: 15px; line-height: 1.65; color: var(--ink); background: #fbfcff; transition: border-color 0.2s, box-shadow 0.2s; }
+    textarea:focus { outline: none; border-color: #a89cf2; box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1); background: #fff; }
+    textarea::placeholder { color: #9aa3bf; }
+    .meta-row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
+    .btn { appearance: none; border: none; border-radius: 12px; padding: 14px 22px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 0.08s ease, box-shadow 0.2s ease, opacity 0.2s; display: inline-flex; align-items: center; gap: 10px; }
+    .btn:hover { transform: translateY(-1px); } .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    .btn-primary { background: linear-gradient(135deg, #6c5ce7 0%, #8b6ff0 100%); color: #fff; box-shadow: 0 8px 20px rgba(108, 92, 231, 0.28); min-width: 240px; justify-content: center; }
+    .btn-primary:hover:not(:disabled) { box-shadow: 0 10px 26px rgba(108, 92, 231, 0.36); }
+    .btn-secondary { background: #f4f5fa; color: #3f4668; border: 1px solid #dfe3f0; padding: 11px 18px; font-weight: 600; font-size: 14px; }
+    .btn-secondary:hover:not(:disabled) { background: #eceef7; }
+    .btn-ghost { background: transparent; color: #6c5ce7; padding: 10px 6px; font-weight: 600; font-size: 14px; }
+    .btn-ghost:hover { background: #f6f4ff; }
+    .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; display: none; }
+    .btn-primary.loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .status { margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 14px; line-height: 1.55; display: none; border: 1px solid transparent; }
+    .status.show { display: block; }
+    .status.info { background: #f3f6ff; color: #3f558f; border-color: #dbe5ff; }
+    .status.success { background: var(--ok-bg); color: #1a7a55; border-color: #cceede; }
+    .status.warn { background: var(--warn-bg); color: #8a5a00; border-color: #f3e2a8; }
+    .status.error { background: var(--err-bg); color: #b83d4b; border-color: #f5d0d5; }
+    .status strong { display: block; margin-bottom: 2px; }
+    .settings { margin-top: 20px; border: 1px solid #e6e8f2; border-radius: 14px; background: #fafaff; overflow: hidden; }
+    .settings summary { list-style: none; cursor: pointer; padding: 16px 18px; font-weight: 600; font-size: 15px; color: #3a3f63; display: flex; align-items: center; justify-content: space-between; gap: 12px; user-select: none; }
+    .settings summary::-webkit-details-marker { display: none; }
+    .settings summary:hover { background: #f5f4fb; }
+    .summary-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .summary-hint { font-size: 12px; font-weight: 500; color: #7a819e; background: #efeff6; padding: 4px 10px; border-radius: 999px; }
+    .chevron { width: 20px; height: 20px; color: #7a819e; transition: transform 0.2s; flex-shrink: 0; }
+    .settings[open] .chevron { transform: rotate(180deg); }
+    .settings-body { padding: 0 18px 20px; border-top: 1px solid #eaeaef; }
+    .settings-note { margin: 16px 0 0; font-size: 13px; color: var(--muted); line-height: 1.6; background: #f4f6fb; padding: 12px 14px; border-radius: 10px; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+    .field { min-width: 0; } .field.full { grid-column: 1 / -1; }
+    .field label { display: block; font-size: 13px; font-weight: 600; color: #444a66; margin-bottom: 6px; }
+    .field input { width: 100%; padding: 12px 14px; border: 1px solid #d9deef; border-radius: 10px; font: inherit; font-size: 14px; color: var(--ink); background: #fff; transition: border-color 0.2s, box-shadow 0.2s; }
+    .field input:focus { outline: none; border-color: #a89cf2; box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.08); }
+    .field .hint { margin-top: 6px; font-size: 12px; color: #7c84a1; line-height: 1.5; }
+    .settings-actions { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .settings-status { font-size: 13px; color: var(--muted); margin-left: auto; }
+    .result-card { min-height: 420px; display: flex; flex-direction: column; }
+    .result-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .result-header .card-title { margin-bottom: 0; }
+    .result-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mode-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 14px; align-self: flex-start; }
+    .mode-pill.offline { background: #f4f1ff; color: #6658c9; border: 1px solid #e2dcff; }
+    .mode-pill.api { background: #ecfbf4; color: #1f8a5f; border: 1px solid #cfeede; }
+    .mode-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .result-body { flex: 1; background: #fbfcff; border: 1px solid #e8ebf4; border-radius: 14px; padding: 22px; min-height: 300px; overflow: auto; }
+    .placeholder { color: #7a829e; text-align: center; padding: 48px 20px; max-width: 420px; margin: 20px auto 0; }
+    .placeholder .ph-icon { font-size: 42px; margin-bottom: 14px; opacity: 0.7; }
+    .placeholder h3 { margin: 0 0 8px; color: #4a5275; font-size: 18px; }
+    .placeholder p { margin: 0; font-size: 14px; line-height: 1.7; }
+    .summary-content { color: #2b3155; font-size: 15px; line-height: 1.75; }
+    .summary-content h2 { margin: 0 0 18px; font-size: 24px; color: #2a2457; line-height: 1.25; padding-bottom: 14px; border-bottom: 1px solid #e9eaf2; }
+    .summary-content h3 { margin: 22px 0 10px; font-size: 16px; color: #4a3fa8; }
+    .summary-content h3:first-of-type { margin-top: 0; }
+    .summary-content p { margin: 10px 0; }
+    .summary-content ul { margin: 8px 0 4px; padding-left: 22px; }
+    .summary-content li { margin: 8px 0; padding-left: 4px; }
+    .summary-content li::marker { color: #7c6cf0; }
+    .summary-content .note-box { margin-top: 20px; padding: 14px 16px; background: #f7f6ff; border: 1px solid #e6e2fa; border-radius: 10px; font-size: 13px; color: #5f5a86; line-height: 1.6; }
+    .summary-content .empty-note { color: #7a819e; font-style: italic; margin: 8px 0; }
+    .summary-content code { background: #f0f1f7; padding: 1px 5px; border-radius: 5px; font-size: 0.92em; }
+    .footer { margin-top: 22px; text-align: center; font-size: 13px; color: #707894; padding: 10px; }
+    .footer span { color: #5b4bc4; font-weight: 600; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } .result-card { min-height: auto; } .result-body { min-height: 220px; } }
+    @media (max-width: 640px) { .page { padding: 20px 14px 36px; } .card { padding: 18px; } textarea { min-height: 220px; } .btn-primary { width: 100%; } .actions { flex-direction: column; align-items: stretch; } .fields { grid-template-columns: 1fr; } .result-header { flex-direction: column; align-items: stretch; } .result-tools { width: 100%; } .result-tools .btn { flex: 1; justify-content: center; } .settings-status { margin-left: 0; width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="badge"><span class="badge-dot"></span>Учебный помощник</div>
+      <h1>Конспект из учебника <span class="accent">за минуту</span></h1>
+      <p>Вставьте фрагмент из учебника — и получите аккуратный краткий конспект. Работает прямо в браузере, даже без интернета и без API-ключа.</p>
+    </header>
+    <div class="grid">
+      <section class="card">
+        <div class="card-title">
+          <div class="icon purple">📄</div>
+          <div>
+            <h2>Исходный текст</h2>
+            <p>Скопируйте фрагмент из учебника (в том числе из PDF) и вставьте его в поле ниже.</p>
+          </div>
+        </div>
+        <label class="field-label" for="sourceText">Вставьте текст учебника</label>
+        <textarea id="sourceText" placeholder="Вставьте сюда текст из учебника... Например: параграф, определение, фрагмент лекции или выдержку из PDF (Ctrl+C / Ctrl+V)."></textarea>
+        <div class="meta-row">
+          <span id="charCount">Символов: 0</span>
+          <span id="wordCount">Слов: 0</span>
+        </div>
+        <div class="actions">
+          <button id="summarizeBtn" class="btn btn-primary" type="button">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="btn-label">Составить краткий конспект</span>
+          </button>
+          <button id="clearBtn" class="btn btn-ghost" type="button">Очистить текст</button>
+        </div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+        <details class="settings" id="settingsBlock">
+          <summary>
+            <span class="summary-left">
+              <span>⚙️ Настройки API</span>
+              <span class="summary-hint">необязательно</span>
+            </span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </summary>
+          <div class="settings-body">
+            <p class="settings-note"><strong>Офлайн-режим уже работает.</strong> Эти поля нужны только если вы хотите получать более умный конспект через языковую модель (OpenAI-совместимый API). Ключ сохраняется только в вашем браузере (localStorage) и никуда не вшивается в файл.</p>
+            <div class="fields">
+              <div class="field full">
+                <label for="apiBase">Адрес API (OpenAI-совместимый)</label>
+                <input id="apiBase" type="text" inputmode="url" placeholder="Например: https://api.openai.com/v1" autocomplete="off">
+                <div class="hint">Можно указать базовый адрес (например, <code>https://api.openai.com/v1</code>) — путь <code>/chat/completions</code> добавится автоматически.</div>
+              </div>
+              <div class="field">
+                <label for="apiKey">Ключ API</label>
+                <input id="apiKey" type="password" placeholder="Вставьте ваш ключ" autocomplete="off">
+                <div class="hint">Ключ хранится локально в этом браузере.</div>
+              </div>
+              <div class="field">
+                <label for="apiModel">Имя модели</label>
+                <input id="apiModel" type="text" placeholder="Например: gpt-4o-mini" autocomplete="off">
+                <div class="hint">Точное имя модели, доступной по вашему ключу.</div>
+              </div>
+            </div>
+            <div class="settings-actions">
+              <button id="saveSettingsBtn" class="btn btn-secondary" type="button">Сохранить настройки</button>
+              <button id="clearSettingsBtn" class="btn btn-ghost" type="button">Очистить настройки</button>
+              <span id="settingsStatus" class="settings-status"></span>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section class="card result-card">
+        <div class="result-header">
+          <div class="card-title">
+            <div class="icon green">✨</div>
+            <div>
+              <h2>Готовый конспект</h2>
+              <p>Структурированная выжимка по вашему тексту.</p>
+            </div>
+          </div>
+          <div class="result-tools">
+            <button id="copyBtn" class="btn btn-secondary" type="button" disabled>Скопировать конспект</button>
+            <button id="downloadBtn" class="btn btn-secondary" type="button" disabled>Скачать как .txt</button>
+          </div>
+        </div>
+        <div id="modePill" class="mode-pill offline" style="display:none;"><span class="dot"></span><span id="modePillText">Офлайн-режим</span></div>
+        <div id="resultBody" class="result-body">
+          <div class="placeholder" id="placeholder">
+            <div class="ph-icon">📚</div>
+            <h3>Здесь появится ваш конспект</h3>
+            <p>Вставьте текст слева и нажмите «Составить краткий конспект». Если настройки API не заполнены, конспект будет собран прямо в браузере.</p>
+          </div>
+          <div id="summaryContent" class="summary-content" style="display:none;"></div>
+        </div>
+      </section>
+    </div>
+    <footer class="footer"><span>Конфиденциальность:</span> в офлайн-режиме текст никуда не отправляется. При использовании API текст передаётся только на указанный вами адрес.</footer>
+  </div>  <script>
+    (function () {
+      'use strict';
+
+      const sourceText = document.getElementById('sourceText');
+      const charCount = document.getElementById('charCount');
+      const wordCount = document.getElementById('wordCount');
+      const summarizeBtn = document.getElementById('summarizeBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const statusEl = document.getElementById('status');
+      const apiBaseInput = document.getElementById('apiBase');
+      const apiKeyInput = document.getElementById('apiKey');
+      const apiModelInput = document.getElementById('apiModel');
+      const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+      const clearSettingsBtn = document.getElementById('clearSettingsBtn');
+      const settingsStatus = document.getElementById('settingsStatus');
+      const copyBtn = document.getElementById('copyBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const placeholder = document.getElementById('placeholder');
+      const summaryContent = document.getElementById('summaryContent');
+      const modePill = document.getElementById('modePill');
+      const modePillText = document.getElementById('modePillText');
+
+      const STORAGE_KEY = 'textbook_summary_api_settings_v1';
+      let lastSummaryPlainText = '';
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeText(text) {
+        return String(text || '')
+          .replace(/\r\n/g, '\n')
+          .replace(/\r/g, '\n')
+          .replace(/[ \t]+/g, ' ')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+      }
+
+      function countWords(text) {
+        const t = normalizeText(text);
+        if (!t) return 0;
+        const m = t.match(/[A-Za-zА-Яа-яЁё0-9]+(?:-[A-Za-zА-Яа-яЁё0-9]+)?/g);
+        return m ? m.length : 0;
+      }
+
+      function updateCounters() {
+        const text = sourceText.value;
+        charCount.textContent = 'Символов: ' + text.length;
+        wordCount.textContent = 'Слов: ' + countWords(text);
+      }
+
+      function showStatus(type, title, message) {
+        statusEl.className = 'status show ' + type;
+        statusEl.innerHTML = '<strong>' + escapeHtml(title) + '</strong>' + escapeHtml(message);
+      }
+
+      function clearStatus() {
+        statusEl.className = 'status';
+        statusEl.innerHTML = '';
+      }
+
+      function setLoading(isLoading) {
+        summarizeBtn.disabled = isLoading;
+        summarizeBtn.classList.toggle('loading', isLoading);
+        summarizeBtn.querySelector('.btn-label').textContent = isLoading ? 'Составляю конспект...' : 'Составить краткий конспект';
+      }
+
+      function setModePill(mode) {
+        if (!mode) { modePill.style.display = 'none'; return; }
+        modePill.style.display = 'inline-flex';
+        modePill.className = 'mode-pill ' + (mode === 'api' ? 'api' : 'offline');
+        modePillText.textContent = mode === 'api'
+          ? 'Режим API: конспект составлен языковой моделью'
+          : 'Офлайн-режим: упрощённая выжимка без ИИ';
+      }
+
+      function showResult(html, plainText, mode) {
+        placeholder.style.display = 'none';
+        summaryContent.style.display = 'block';
+        summaryContent.innerHTML = html;
+        lastSummaryPlainText = plainText || '';
+        copyBtn.disabled = !lastSummaryPlainText;
+        downloadBtn.disabled = !lastSummaryPlainText;
+        setModePill(mode);
+      }
+
+      function showPlaceholder() {
+        placeholder.style.display = 'block';
+        summaryContent.style.display = 'none';
+        summaryContent.innerHTML = '';
+        lastSummaryPlainText = '';
+        copyBtn.disabled = true;
+        downloadBtn.disabled = true;
+        setModePill('');
+      }
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (data && typeof data === 'object') {
+            apiBaseInput.value = data.base || '';
+            apiKeyInput.value = data.key || '';
+            apiModelInput.value = data.model || '';
+          }
+        } catch (e) { /* ignore */ }
+      }
+
+      function saveSettings() {
+        const data = { base: apiBaseInput.value.trim(), key: apiKeyInput.value.trim(), model: apiModelInput.value.trim() };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          settingsStatus.textContent = 'Настройки сохранены в браузере.';
+          setTimeout(function () { if (settingsStatus.textContent === 'Настройки сохранены в браузере.') settingsStatus.textContent = ''; }, 3000);
+        } catch (e) {
+          settingsStatus.textContent = 'Не удалось сохранить настройки в этом браузере.';
+        }
+      }
+
+      function clearSettings() {
+        apiBaseInput.value = '';
+        apiKeyInput.value = '';
+        apiModelInput.value = '';
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        settingsStatus.textContent = 'Настройки очищены. Используется офлайн-режим.';
+        setTimeout(function () { if (settingsStatus.textContent === 'Настройки очищены. Используется офлайн-режим.') settingsStatus.textContent = ''; }, 3500);
+      }
+
+      function getSettingsState() {
+        const base = apiBaseInput.value.trim();
+        const key = apiKeyInput.value.trim();
+        const model = apiModelInput.value.trim();
+        const missing = [];
+        if (!base) missing.push('адрес API');
+        if (!key) missing.push('ключ API');
+        if (!model) missing.push('имя модели');
+        return { base: base, key: key, model: model, filled: [base, key, model].filter(Boolean).length, missing: missing };
+      }
+
+      function buildApiUrl(base) {
+        let url = base.trim().replace(/\/+$/, '');
+        if (/\/chat\/completions$/i.test(url)) return url;
+        return url + '/chat/completions';
+      }
+
+      // ---------- Offline summarizer ----------
+      const STOPWORDS = new Set(['и','в','во','не','что','он','на','я','с','со','как','а','то','все','она','так','его','но','да','ты','к','у','же','вы','за','бы','по','только','ее','мне','было','вот','от','меня','еще','ещё','нет','о','из','ему','теперь','когда','даже','ну','вдруг','ли','если','или','ни','быть','был','него','до','вас','нибудь','опять','уж','вам','ведь','там','потом','себя','ничего','ей','может','они','тут','где','есть','надо','ней','для','мы','тебя','их','чем','была','сам','чтоб','без','будто','чего','раз','тоже','себе','под','будет','ж','тогда','кто','этот','того','потому','этого','какой','совсем','ним','здесь','этом','один','почти','мой','тем','чтобы','нее','неё','сейчас','были','куда','зачем','всех','никогда','можно','при','наконец','два','об','другой','хоть','после','над','больше','тот','через','эти','нас','про','всего','них','какая','много','разве','три','эту','моя','впрочем','хорошо','свою','этой','перед','иногда','лучше','чуть','том','нельзя','такой','им','более','всегда','конечно','всю','между','это','эта','которые','который','которая','которое','которых','которым','которыми','своей','свой','свои','своего','своим','своими','этих','этому','этим','этими','той','та','те','тех','теми','самом','самой','сама','самого','очень','лишь','ею','ими','имеет','имеют','могут','является','являются','являлся','являлась','являлось','являлись','будут','одна','одно','одни','одного','одной','одному','одним','одними','такое','такая','такие','таким','такими','таких','такого','такому','всей','всем','всеми','при','также','обо']);
+
+      function splitSentences(text) {
+        const normalized = normalizeText(text)
+          .replace(/\n+/g, ' ')
+          .replace(/([.!?…])\s+(?=[A-ZА-ЯЁ0-9"«(\[])/g, '$1|')
+          .replace(/([.!?…])\s+(?=[-—])/g, '$1|')
+          .replace(/;\s+(?=[A-ZА-ЯЁ])/g, ';|');
+        let parts = normalized.split('|').map(function (s) { return s.trim(); }).filter(Boolean);
+        if (parts.length <= 1 && text.indexOf('\n') !== -1) {
+          parts = normalizeText(text).split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+        }
+        const merged = [];
+        for (let i = 0; i < parts.length; i++) {
+          const p = parts[i];
+          if (!p) continue;
+          if (merged.length > 0 && merged[merged.length - 1].length < 45 && (merged[merged.length - 1] + ' ' + p).length < 320) {
+            merged[merged.length - 1] = merged[merged.length - 1] + ' ' + p;
+          } else {
+            merged.push(p);
+          }
+        }
+        return merged.filter(function (s) { return s.length >= 20; });
+      }
+
+      function tokenize(text) {
+        const m = String(text).toLowerCase().match(/[a-zа-яё0-9]+(?:-[a-zа-яё0-9]+)?/g);
+        return m || [];
+      }
+
+      function getSignificantWords(text) {
+        return tokenize(text).filter(function (w) {
+          return w.length >= 4 && !STOPWORDS.has(w) && !/^\d+$/.test(w);
+        });
+      }
+
+      function buildFrequency(sentences) {
+        const freq = Object.create(null);
+        sentences.forEach(function (s) {
+          getSignificantWords(s).forEach(function (w) { freq[w] = (freq[w] || 0) + 1; });
+        });
+        return freq;
+      }
+
+      function topTerms(freq, limit) {
+        return Object.keys(freq)
+          .sort(function (a, b) { return freq[b] - freq[a] || b.length - a.length || a.localeCompare(b, 'ru'); })
+          .slice(0, limit);
+      }
+
+      function extractDefinitions(sentences) {
+        const patterns = [
+          /^(.{2,90}?)\s+[—–-]\s+это\s+(.{10,280})$/i,
+          /^(.{2,90}?)\s+—\s+(.{10,280})$/i,
+          /^(.{2,90}?)\s+это\s+(.{10,280})$/i,
+          /^(.{2,90}?)\s+называется\s+(.{10,280})$/i,
+          /^(.{2,90}?)\s+называют\s+(.{10,280})$/i,
+          /^(.{2,90}?)\s+является\s+(.{10,280})$/i,
+          /^(.{2,90}?)\s+являются\s+(.{10,280})$/i,
+          /^(.{2,90}?)\s+представляет собой\s+(.{10,280})$/i,
+          /^(.{2,90}?)\s+понимается\s+(.{10,280})$/i,
+          /^(.{2,90}?)\s+означает\s+(.{10,280})$/i,
+          /под\s+(.{2,80}?)\s+понима(ется|ют)\s+(.{10,280})/i
+        ];
+        const defs = [];
+        const seen = new Set();
+        sentences.forEach(function (s) {
+          let clean = s.replace(/\s+/g, ' ').trim();
+          if (clean.length < 20 || clean.length > 380) return;
+          for (let i = 0; i < patterns.length; i++) {
+            const m = clean.match(patterns[i]);
+            if (!m) continue;
+            let term, definition;
+            if (i === patterns.length - 1) { term = (m[1] || '').trim(); definition = (m[3] || '').trim(); }
+            else { term = (m[1] || '').trim(); definition = (m[2] || '').trim(); }
+            term = term.replace(/^(такое|такая|такой|под|понятием|термином|в|во)\s+/i, '').trim();
+            term = term.replace(/^[«"'\(\s]+|[»"'\)\s]+$/g, '').trim();
+            if (term.length < 2 || term.length > 90) continue;
+            if (term.split(/\s+/).length > 12) continue;
+            if (definition.length < 10) continue;
+            const key = term.toLowerCase();
+            if (seen.has(key)) continue;
+            seen.add(key);
+            definition = definition.replace(/[.]+$/, '').trim();
+            const full = term.charAt(0).toUpperCase() + term.slice(1) + ' — ' + definition;
+            defs.push(full.length > 320 ? full.slice(0, 317) + '...' : full);
+            break;
+          }
+        });
+        return defs.slice(0, 7);
+      }
+
+      function scoreSentence(sentence, index, total, freq, topTermSet) {
+        let score = 0;
+        const lower = sentence.toLowerCase();
+        const len = sentence.length;
+        if (len >= 50 && len <= 260) score += 2;
+        else if (len > 260 && len <= 380) score += 1;
+        else if (len < 40) score -= 1;
+        if (index === 0) score += 1.5;
+        if (index === 1) score += 0.8;
+        if (index === total - 1 && total > 3) score += 0.8;
+        const markers = ['это','называется','является','являются','означает','представляет собой','понимается','состоит','включает','делится','характеризуется','заключается','приводит к','зависит','определяется','важно','основн','главн','следовательно','таким образом','поэтому','в результате','свойств','причин','функци','признак','роль','значение','цель','задач','например','процесс','система','метод'];
+        markers.forEach(function (m) { if (lower.indexOf(m) !== -1) score += 1.1; });
+        if (/\d/.test(sentence)) score += 0.6;
+        if (/%|℃|°|км|кг|млн|млрд|тыс\./i.test(sentence)) score += 0.6;
+        let overlap = 0;
+        getSignificantWords(sentence).forEach(function (w) {
+          if (topTermSet.has(w)) overlap += 1;
+          score += Math.min((freq[w] || 0) * 0.15, 0.8);
+        });
+        score += Math.min(overlap * 0.5, 3);
+        if (/[?]\s*$/.test(sentence)) score -= 0.5;
+        if (/^(например|см\.|рис\.|табл)/i.test(lower)) score -= 0.8;
+        return score;
+      }
+
+      function pickKeySentences(sentences, freq, limit, excludeSet) {
+        const topSet = new Set(topTerms(freq, 18));
+        const scored = sentences.map(function (s, i) {
+          return { s: s, i: i, score: scoreSentence(s, i, sentences.length, freq, topSet) };
+        });
+        scored.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
+        const picked = [];
+        const used = new Set();
+        for (let k = 0; k < scored.length && picked.length < limit; k++) {
+          const item = scored[k];
+          const key = item.s.toLowerCase().slice(0, 80);
+          if (used.has(key)) continue;
+          if (excludeSet && excludeSet.has(key)) continue;
+          if (picked.length >= 3 && item.score < 1.2) continue;
+          used.add(key);
+          picked.push(item);
+        }
+        picked.sort(function (a, b) { return a.i - b.i; });
+        return picked.map(function (p) { return p.s; });
+      }
+
+      function cleanSentence(s) {
+        let out = String(s).replace(/\s+/g, ' ').trim().replace(/^[-•*]\s*/, '');
+        if (out && !/[.!?…»)"']$/.test(out)) out += '.';
+        return out;
+      }
+
+      function detectTopic(sentences, freq) {
+        if (sentences.length > 0) {
+          const first = sentences[0].replace(/\s+/g, ' ').trim();
+          if (first.length >= 10 && first.length <= 90 && !/[.!?]$/.test(first)) return first;
+          const defMatch = first.match(/^(.{2,80}?)\s+(?:—|–|-|это|называется|является|представляет собой)\s+/i);
+          if (defMatch) {
+            const term = defMatch[1].replace(/^[«"']+|[»"']+$/g, '').trim();
+            if (term.split(/\s+/).length <= 8) return 'Тема: ' + term.charAt(0).toUpperCase() + term.slice(1);
+          }
+        }
+        const terms = topTerms(freq, 4).filter(function (t) { return t.length >= 4; });
+        if (terms.length === 0) return 'Конспект по введённому тексту';
+        const nice = terms.slice(0, 3).map(function (t) { return t.charAt(0).toUpperCase() + t.slice(1); });
+        return 'Конспект: ' + nice.join(', ');
+      }
+      function buildOfflineSummary(text) {
+        const normalized = normalizeText(text);
+        const sentences = splitSentences(normalized);
+        const words = countWords(normalized);
+
+        if (normalized.length < 80 || words < 20 || sentences.length < 2) {
+          return { error: 'too_short' };
+        }
+
+        const freq = buildFrequency(sentences);
+        const topic = detectTopic(sentences, freq);
+        const definitions = extractDefinitions(sentences);
+        const defKeys = new Set(definitions.map(function (d) { return d.toLowerCase().slice(0, 60); }));
+
+        const mainConcepts = topTerms(freq, 10).slice(0, 7).map(function (t) {
+          return t.charAt(0).toUpperCase() + t.slice(1);
+        });
+
+        const keyFacts = pickKeySentences(sentences, freq, 6, null)
+          .filter(function (s) {
+            const low = s.toLowerCase().slice(0, 60);
+            let dup = false;
+            defKeys.forEach(function (dk) {
+              if (low.indexOf(dk.slice(0, 25)) !== -1 || dk.indexOf(low.slice(0, 25)) !== -1) dup = true;
+            });
+            return !dup;
+          })
+          .slice(0, 5)
+          .map(cleanSentence);
+
+        let conclusions = [];
+        const tail = sentences.slice(Math.max(0, sentences.length - 4));
+        const tailPicked = pickKeySentences(tail, freq, 2, new Set(keyFacts.map(function (s) { return s.toLowerCase().slice(0, 80); })));
+        conclusions = tailPicked.map(cleanSentence);
+        if (conclusions.length === 0 && sentences.length > 2) {
+          const fallback = pickKeySentences(sentences, freq, 8, null).slice(-2).map(cleanSentence);
+          conclusions = fallback.filter(function (c) { return keyFacts.indexOf(c) === -1; }).slice(0, 2);
+        }
+        if (conclusions.length === 0 && keyFacts.length > 0) {
+          conclusions = ['Основная мысль текста отражена в выделенных ключевых фактах выше.'];
+        }
+
+        let html = '';
+        html += '<h2>' + escapeHtml(topic) + '</h2>';
+
+        html += '<h3>📌 Основные понятия</h3>';
+        if (mainConcepts.length > 0) {
+          html += '<ul>' + mainConcepts.map(function (c) { return '<li>' + escapeHtml(c) + '</li>'; }).join('') + '</ul>';
+        } else {
+          html += '<p class="empty-note">В тексте недостаточно данных, чтобы уверенно выделить основные понятия.</p>';
+        }
+
+        html += '<h3>📖 Ключевые факты и определения</h3>';
+        const factItems = [];
+        definitions.forEach(function (d) { factItems.push(d); });
+        keyFacts.forEach(function (f) {
+          const fLow = f.toLowerCase();
+          const dup = factItems.some(function (x) { return x.toLowerCase().slice(0, 50) === fLow.slice(0, 50); });
+          if (!dup) factItems.push(f);
+        });
+        if (factItems.length > 0) {
+          html += '<ul>' + factItems.slice(0, 8).map(function (f) { return '<li>' + escapeHtml(f) + '</li>'; }).join('') + '</ul>';
+        } else {
+          html += '<p class="empty-note">В тексте не найдено явных определений или фактов, которые можно надёжно выделить автоматически.</p>';
+        }
+
+        html += '<h3>✅ Выводы</h3>';
+        if (conclusions.length > 0) {
+          html += '<ul>' + conclusions.slice(0, 3).map(function (c) { return '<li>' + escapeHtml(c) + '</li>'; }).join('') + '</ul>';
+        } else {
+          html += '<p class="empty-note">Недостаточно материала для отдельного вывода. Попробуйте вставить более полный фрагмент (например, абзац с итогом или заключением).</p>';
+        }
+
+        html += '<div class="note-box"><strong>Как получен конспект:</strong> это упрощённая выжимка без ИИ, собранная прямо в вашем браузере. Приложение выделило частотные термины, нашло определения по шаблонам («это», «называется», «является» и др.) и отобрало наиболее значимые предложения. Данные никуда не отправлялись. Для более точного и связного конспекта можно заполнить настройки API.</div>';
+
+        let plain = topic + '\n' + '='.repeat(Math.min(topic.length, 60)) + '\n\n';
+        plain += 'ОСНОВНЫЕ ПОНЯТИЯ\n';
+        plain += (mainConcepts.length ? mainConcepts.map(function (c) { return '- ' + c; }).join('\n') : '- Недостаточно данных для выделения понятий.') + '\n\n';
+        plain += 'КЛЮЧЕВЫЕ ФАКТЫ И ОПРЕДЕЛЕНИЯ\n';
+        plain += (factItems.length ? factItems.slice(0, 8).map(function (f) { return '- ' + f; }).join('\n') : '- Явные определения и факты не найдены.') + '\n\n';
+        plain += 'ВЫВОДЫ\n';
+        plain += (conclusions.length ? conclusions.slice(0, 3).map(function (c) { return '- ' + c; }).join('\n') : '- Недостаточно материала для вывода.') + '\n\n';
+        plain += '---\nУпрощённая выжимка (офлайн-режим, без ИИ). Конспект составлен автоматически по вставленному тексту.\n';
+
+        return { html: html, plain: plain };
+      }
+      // ---------- API mode ----------
+      function renderMarkdownLike(text) {
+        const escaped = escapeHtml(String(text || '')).replace(/\r\n/g, '\n');
+        const lines = escaped.split('\n');
+        let html = '';
+        let inList = false;
+        let paraBuf = [];
+
+        function flushPara() {
+          if (paraBuf.length) {
+            const p = paraBuf.join(' ').trim();
+            if (p) html += '<p>' + inlineMd(p) + '</p>';
+            paraBuf = [];
+          }
+        }
+        function closeList() { if (inList) { html += '</ul>'; inList = false; } }
+        function inlineMd(s) {
+          s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+          s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+          return s;
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line) { flushPara(); closeList(); continue; }
+          const h3 = line.match(/^###\s+(.+)/);
+          const h2 = line.match(/^##\s+(.+)/);
+          const h1 = line.match(/^#\s+(.+)/);
+          const li = line.match(/^[-*•]\s+(.+)/);
+          const nli = line.match(/^\d+[.)]\s+(.+)/);
+          if (h3 || h2 || h1) {
+            flushPara(); closeList();
+            const level = h1 ? 'h2' : (h2 ? 'h2' : 'h3');
+            const content = (h1 || h2 || h3)[1];
+            html += '<' + level + '>' + inlineMd(content) + '</' + level + '>';
+          } else if (li || nli) {
+            flushPara();
+            if (!inList) { html += '<ul>'; inList = true; }
+            html += '<li>' + inlineMd((li || nli)[1]) + '</li>';
+          } else {
+            closeList();
+            paraBuf.push(line);
+          }
+        }
+        flushPara();
+        closeList();
+        return html || '<p class="empty-note">Модель вернула пустой ответ.</p>';
+      }
+
+      async function summarizeWithApi(text, settings) {
+        const url = buildApiUrl(settings.base);
+        const systemPrompt = [
+          'Ты — аккуратный учебный помощник. Составь краткий конспект СТРОГО по тексту, который дал пользователь.',
+          'Правила:',
+          '1) Не выдумывай факты, примеры, даты, имена или определения, которых нет в тексте.',
+          '2) Если материала недостаточно для какого-то раздела, так и напиши честно.',
+          '3) Пиши на русском языке, ясно и компактно.',
+          '4) Формат ответа:',
+          '## <Краткий заголовок темы>',
+          '### Основные понятия',
+          '- ...',
+          '### Ключевые факты и определения',
+          '- ...',
+          '### Выводы',
+          '- ...',
+          '5) Используй маркированные списки. Не добавляй лишних вступлений от себя.'
+        ].join('\n');
+
+        const body = {
+          model: settings.model,
+          temperature: 0.2,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: 'Составь краткий конспект по следующему тексту из учебника:\n\n' + text }
+          ]
+        };
+
+        let response;
+        try {
+          response = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + settings.key
+            },
+            body: JSON.stringify(body)
+          });
+        } catch (e) {
+          const err = new Error('network');
+          err.cause = e;
+          throw err;
+        }
+
+        if (!response.ok) {
+          let detail = '';
+          try {
+            const errData = await response.json();
+            if (errData && errData.error) {
+              if (typeof errData.error === 'string') detail = errData.error;
+              else if (errData.error.message) detail = errData.error.message;
+            }
+          } catch (e) {
+            try { detail = (await response.text()).slice(0, 200); } catch (e2) {}
+          }
+          const err = new Error('http');
+          err.status = response.status;
+          err.detail = detail;
+          throw err;
+        }
+
+        let data;
+        try {
+          data = await response.json();
+        } catch (e) {
+          throw new Error('bad_json');
+        }
+
+        const content = extractModelContent(data);
+        if (!content || !String(content).trim()) throw new Error('empty');
+        return String(content).trim();
+      }
+
+      function extractModelContent(data) {
+        if (!data) return '';
+        if (typeof data === 'string') return data;
+        if (data.choices && data.choices[0]) {
+          const choice = data.choices[0];
+          if (choice.message && typeof choice.message.content === 'string') return choice.message.content;
+          if (choice.message && Array.isArray(choice.message.content)) {
+            return choice.message.content.map(function (p) {
+              if (typeof p === 'string') return p;
+              if (p && typeof p.text === 'string') return p.text;
+              return '';
+            }).join('\n');
+          }
+          if (typeof choice.text === 'string') return choice.text;
+        }
+        if (typeof data.output_text === 'string') return data.output_text;
+        if (data.message && typeof data.message.content === 'string') return data.message.content;
+        return '';
+      }
+
+      function friendlyApiError(err) {
+        if (!err) return { title: 'Ошибка', message: 'Произошла неизвестная ошибка.' };
+        if (err.message === 'network') {
+          return {
+            title: 'Не удалось подключиться к API',
+            message: 'Проверьте интернет-соединение и адрес API. Если вы открыли файл как локальную страницу, некоторые API могут блокировать запрос из браузера (CORS). В этом случае можно использовать офлайн-режим: очистите настройки API или оставьте их пустыми.'
+          };
+        }
+        if (err.message === 'bad_json') {
+          return { title: 'Некорректный ответ от API', message: 'Сервер вернул ответ в неожиданном формате. Проверьте адрес API — возможно, указан неверный путь.' };
+        }
+        if (err.message === 'empty') {
+          return { title: 'Пустой ответ модели', message: 'API ответил, но конспект пустой. Попробуйте другую модель, другой текст или повторите запрос.' };
+        }
+        if (err.message === 'http') {
+          const status = err.status;
+          const detail = err.detail ? ' Подробность от сервера: ' + err.detail : '';
+          if (status === 401 || status === 403) return { title: 'Ошибка доступа (' + status + ')', message: 'Ключ API неверный, просрочен или у него нет доступа к выбранной модели. Проверьте ключ в настройках.' + detail };
+          if (status === 404) return { title: 'Адрес или модель не найдены (404)', message: 'Проверьте адрес API и имя модели. Убедитесь, что адрес указывает на OpenAI-совместимый сервис, а модель доступна вашему аккаунту.' + detail };
+          if (status === 429) return { title: 'Превышен лимит запросов (429)', message: 'Сервис ограничил частоту запросов или исчерпан лимит. Подождите немного и попробуйте снова, либо используйте другую модель/ключ.' + detail };
+          if (status >= 500) return { title: 'Ошибка на стороне API (' + status + ')', message: 'Сервис временно недоступен или вернул внутреннюю ошибку. Попробуйте позже.' + detail };
+          return { title: 'Ошибка API (' + status + ')', message: 'Запрос не был выполнен. Проверьте настройки API.' + detail };
+        }
+        return { title: 'Ошибка', message: 'Не удалось получить конспект. ' + (err.message || '') };
+      }
+      // ---------- Main action ----------
+      async function handleSummarize() {
+        clearStatus();
+        const rawText = sourceText.value;
+        const text = normalizeText(rawText);
+
+        if (!text) {
+          showStatus('error', 'Нет текста для конспекта', 'Вставьте фрагмент учебника в поле слева, а затем нажмите «Составить краткий конспект».');
+          sourceText.focus();
+          return;
+        }
+        if (text.length < 80 || countWords(text) < 20) {
+          showStatus('error', 'Текст слишком короткий', 'Для осмысленного конспекта нужно хотя бы несколько предложений (примерно от 80 символов или 20 слов). Вставьте более полный фрагмент.');
+          sourceText.focus();
+          return;
+        }
+
+        const settings = getSettingsState();
+
+        if (settings.filled > 0 && settings.filled < 3) {
+          showStatus(
+            'warn',
+            'Настройки API заполнены не полностью',
+            'Не заполнено: ' + settings.missing.join(', ') + '. Допишите недостающие поля и нажмите «Составить краткий конспект» ещё раз — или нажмите «Очистить настройки», чтобы использовать офлайн-режим без ИИ.'
+          );
+          document.getElementById('settingsBlock').open = true;
+          return;
+        }
+
+        if (settings.filled === 0) {
+          setLoading(true);
+          await new Promise(function (r) { setTimeout(r, 250); });
+          try {
+            const result = buildOfflineSummary(text);
+            if (result.error === 'too_short') {
+              showStatus('error', 'Текст слишком короткий', 'Для осмысленного конспекта нужно хотя бы несколько предложений. Вставьте более полный фрагмент.');
+              showPlaceholder();
+              return;
+            }
+            showResult(result.html, result.plain, 'offline');
+            showStatus('success', 'Конспект готов (офлайн-режим)', 'Конспект собран прямо в браузере без отправки данных. Это упрощённая выжимка без ИИ — для более связного результата можно указать настройки API.');
+          } finally {
+            setLoading(false);
+          }
+          return;
+        }
+
+        setLoading(true);
+        showStatus('info', 'Отправляю текст в модель...', 'Это может занять несколько секунд. Текст отправляется только на указанный вами адрес API.');
+        try {
+          const content = await summarizeWithApi(text, settings);
+          const safeHtml = renderMarkdownLike(content);
+          const note = '<div class="note-box"><strong>Как получен конспект:</strong> ответ сгенерирован языковой моделью через указанный вами API. Конспект основан на вставленном тексте; если в исходнике было мало данных, модель должна была указать это честно.</div>';
+          showResult(safeHtml + note, content, 'api');
+          showStatus('success', 'Конспект готов (режим API)', 'Конспект получен от модели и отображён ниже.');
+        } catch (err) {
+          const friendly = friendlyApiError(err);
+          showStatus('error', friendly.title, friendly.message);
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      // ---------- Copy / Download ----------
+      async function copySummary() {
+        if (!lastSummaryPlainText) return;
+        const text = lastSummaryPlainText;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            fallbackCopy(text);
+          }
+          showStatus('success', 'Конспект скопирован', 'Текст конспекта помещён в буфер обмена.');
+        } catch (e) {
+          try {
+            fallbackCopy(text);
+            showStatus('success', 'Конспект скопирован', 'Текст конспекта помещён в буфер обмена.');
+          } catch (e2) {
+            showStatus('error', 'Не удалось скопировать', 'Браузер запретил доступ к буферу обмена. Выделите конспект вручную и скопируйте его (Ctrl+C).');
+          }
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (!ok) throw new Error('copy failed');
+      }
+
+      function downloadSummary() {
+        if (!lastSummaryPlainText) return;
+        const now = new Date();
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        const name = 'konspekt-' + now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + '_' + pad(now.getHours()) + '-' + pad(now.getMinutes()) + '.txt';
+        const blob = new Blob([lastSummaryPlainText], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showStatus('success', 'Файл сохранён', 'Конспект скачан как файл «' + name + '».');
+      }
+
+      function clearInput() {
+        sourceText.value = '';
+        updateCounters();
+        clearStatus();
+        sourceText.focus();
+      }
+
+      // ---------- Wire up ----------
+      sourceText.addEventListener('input', updateCounters);
+      summarizeBtn.addEventListener('click', handleSummarize);
+      clearBtn.addEventListener('click', clearInput);
+      copyBtn.addEventListener('click', copySummary);
+      downloadBtn.addEventListener('click', downloadSummary);
+      saveSettingsBtn.addEventListener('click', saveSettings);
+      clearSettingsBtn.addEventListener('click', clearSettings);
+
+      sourceText.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          handleSummarize();
+        }
+      });
+
+      // Self-test hook (for local verification; harmless in normal use)
+      window.__summaryApp = {
+        normalizeText: normalizeText,
+        countWords: countWords,
+        buildOfflineSummary: buildOfflineSummary,
+        extractDefinitions: extractDefinitions,
+        splitSentences: splitSentences,
+        getSettingsState: getSettingsState,
+        friendlyApiError: friendlyApiError,
+        buildApiUrl: buildApiUrl,
+        escapeHtml: escapeHtml,
+        renderMarkdownLike: renderMarkdownLike
+      };
+
+      loadSettings();
+      updateCounters();
+    })();
+  </script>
+</body>
+</html>
